@@ -332,10 +332,15 @@ export default function App() {
             if (data.anim) setAnim(data.anim);
             if (data.currency) setCurrency(data.currency);
           }
+          // Only mark synced on a successful fetch. Setting this on failure
+          // too (as before) let a transient network error at load time push
+          // this device's stale/default local state up to Firestore,
+          // silently overwriting the real cloud data -- the actual cause of
+          // reports that the tracker "resets" every so often.
+          setCloudSynced(true);
         } catch {
           setGoogleError("Couldn't load your synced data — check your connection.");
         }
-        setCloudSynced(true);
       } else {
         setCloudSynced(false);
       }
